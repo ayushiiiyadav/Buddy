@@ -1,3 +1,7 @@
+const API_BASE =
+  location.hostname === "127.0.0.1" || location.hostname === "localhost"
+    ? "http://127.0.0.1:8000"
+    : "https://YOUR-BUDDY-SERVICE.onrender.com";
 const e = React.createElement;
 function WaveformVisualizer({ isRecording, analyserRef }) {
   const canvasRef = React.useRef(null);
@@ -306,7 +310,7 @@ function App() {
 
   async function refreshConversationList() {
     try {
-      const response = await fetch("https://secure-creativity-production-5a73.up.railway.app/conversations");
+      const response = await fetch("http://127.0.0.1:8000/conversations");
       const data = await response.json();
       setConversationList(data.conversations || []);
     } catch (err) {
@@ -318,7 +322,7 @@ function App() {
     setIsPersonalityOpen(true);
     setIsLoadingPersonality(true);
     try {
-      const response = await fetch("https://secure-creativity-production-5a73.up.railway.app/personality-insight");
+      const response = await fetch("http://127.0.0.1:8000/personality-insight");
       const data = await response.json();
       setPersonalityData(data);
     } catch (err) {
@@ -336,7 +340,7 @@ function App() {
 
   async function openConversation(id) {
     try {
-      const response = await fetch(`https://secure-creativity-production-5a73.up.railway.app/conversations/${id}/messages`);
+      const response = await fetch(`http://127.0.0.1:8000/conversations/${id}/messages`);
       const data = await response.json();
 
       const restored = data.messages.map((msg) => ({
@@ -380,7 +384,7 @@ function App() {
     if (!confirmed) return;
 
     try {
-      await fetch(`https://secure-creativity-production-5a73.up.railway.app/conversations/${id}`, { method: "DELETE" });
+      await fetch(`http://127.0.0.1:8000/conversations/${id}`, { method: "DELETE" });
       await refreshConversationList();
       if (conversationId === id) startNewChat();
     } catch (err) {
@@ -398,7 +402,7 @@ async function speakReply(text) {
   if (isMuted || !text) return;
   stopSpeaking();
   try {
-    const response = await fetch("https://secure-creativity-production-5a73.up.railway.app/speak", {
+    const response = await fetch("http://127.0.0.1:8000/speak", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text: text }),
@@ -475,7 +479,7 @@ function stopSpeaking() {
       const formData = new FormData();
       formData.append("audio", audioBlob, "voice.webm");
 
-      const response = await fetch("https://secure-creativity-production-5a73.up.railway.app/analyze-voice", {
+      const response = await fetch("http://127.0.0.1:8000/analyze-voice", {
         method: "POST",
         body: formData,
       });
@@ -535,7 +539,7 @@ function stopSpeaking() {
   }
 
   async function sendToBuddy(userMessage, history, selectedMode, tone) {
-    const response = await fetch("https://secure-creativity-production-5a73.up.railway.app/chat", {
+    const response = await fetch("http://127.0.0.1:8000/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

@@ -5,6 +5,8 @@ from pydantic import BaseModel
 from typing import List, Optional
 from openai import OpenAI
 from dotenv import load_dotenv
+import subprocess
+import imageio_ffmpeg
 import os
 import json
 import librosa
@@ -15,7 +17,7 @@ from datetime import datetime
 
 load_dotenv()
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-DATABASE_URL = os.getenv("DATABASE_URL")  # postgres connection string from Railway/Neon
+DATABASE_URL = os.getenv("DATABASE_URL")  
 
 client = OpenAI(
     api_key=GROQ_API_KEY,
@@ -416,7 +418,13 @@ async def analyze_voice(audio: UploadFile = File(...)):
             print("Transcription failed:", transcribe_error)
             transcript_text = ""
 
-        y, sr = librosa.load(tmp_path)
+        wav_path = tmp_path + ".wav"
+        subprocess.run(
+                [imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-i", tmp_path, "-ac", "1", "-ar", "22050", wav_path],
+                check=True,
+                capture_output=True,
+        )
+        y, sr = librosa.load(wav_path, sr=None)
 
         pitches, magnitudes = librosa.piptrack(y=y, sr=sr)
         pitch_values = pitches[magnitudes > np.median(magnitudes)]
@@ -457,8 +465,7 @@ async def analyze_voice(audio: UploadFile = File(...)):
             },
         }
     finally:
-        os.remove(tmp_path)
-
-@app.get("/")
-def home():
-    return {"status": "Buddy backend is running"}
+          os.remove(tmp_path)
+          wav = tmp_path + ".wav"
+          if os.path.exists(wav):
+             os.remove(wav)
