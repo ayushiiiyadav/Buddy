@@ -1,7 +1,7 @@
 const API_BASE =
   location.hostname === "127.0.0.1" || location.hostname === "localhost"
     ? "http://127.0.0.1:8000"
-    : "https://YOUR-BUDDY-SERVICE.onrender.com";
+    : "https://buddy-xeho.onrender.com";
 const e = React.createElement;
 function WaveformVisualizer({ isRecording, analyserRef }) {
   const canvasRef = React.useRef(null);
